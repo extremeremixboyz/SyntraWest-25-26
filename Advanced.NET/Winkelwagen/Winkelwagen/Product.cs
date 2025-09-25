@@ -1,14 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Winkelwagen
+﻿namespace Winkelwagen
 {
-    internal class Product
+    public class Product
     {
-        string Name;
-        decimal Price;
+        public string Name { get; }
+        public decimal Price { get; }
+
+        public Product(string name, decimal price)
+        {
+            Name = name ?? throw new ArgumentNullException(nameof(name));
+            Price = price;
+        }
+
+        public override string ToString() => $"{Name} ({Price:C})";
     }
 }

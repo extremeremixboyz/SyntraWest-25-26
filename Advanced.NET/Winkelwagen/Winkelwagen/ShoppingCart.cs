@@ -5,48 +5,32 @@ namespace Winkelwagen
 {
     internal class ShoppingCart
     {
-        // Delegate met void-returntype en een Product-parameter
+        // 1) Delegate zoals gevraagd: void returntype en één Product-parameter
         public delegate void ProductAddedHandler(Product product);
 
-        // Event op basis van de delegate
+        // 2) Event gebaseerd op die delegate
         public event ProductAddedHandler? ProductAdded;
 
-        // Veld (met publieke getter) om het totaalbedrag bij te houden
-        public decimal Total { get; private set; }
+        // 3) Decimal veld genaamd Total (je vroeg expliciet een veld, niet een property)
+        public decimal Total;
 
-        // Optionele interne opslag van toegevoegde producten (niet strikt gevraagd, maar vaak nuttig)
+        // Optionele interne opslag (niet strikt gevraagd, maar praktisch)
         private readonly List<Product> _products = new();
 
-        // Methode om een product toe te voegen, total bijwerken en event activeren
+        // 4) AddProduct: voegt toe, werkt Total bij en activeert event
         public void AddProduct(Product product)
         {
             if (product == null) throw new ArgumentNullException(nameof(product));
 
-            // Voeg toe aan interne lijst
+            // Bewaar product (optioneel)
             _products.Add(product);
 
             // Update totaal
             Total += product.Price;
 
-            // Activeer het event (thread-safe patroon)
-            var handler = ProductAdded;
-            if (handler != null)
-            {
-                handler(product);
-            }
-        }
-    }
-
-    // Voorbeeld van een Product-klasse:
-    public class Product
-    {
-        public string Naam { get; set; }
-        public decimal price { get; set; }
-
-        public Product(string naam, decimal Price)
-        {
-            Naam = naam;
-            Price = price;
+            // Activeer het event. Gebruik null-conditional invoke (sinds C# 6) — kort en thread-safe.
+            // Dit roept alle geabonneerde handlers aan als er abonnees zijn.
+            ProductAdded?.Invoke(product);
         }
     }
 }
